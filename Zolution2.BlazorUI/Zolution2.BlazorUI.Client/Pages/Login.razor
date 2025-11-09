@@ -1,0 +1,50 @@
+﻿@page "/login"
+@inject Zolution2.BlazorUI.Services.IAuthService AuthService
+@inject NavigationManager NavManager
+@inject AuthenticationStateProvider AuthStateProvider
+@rendermode InteractiveWebAssembly
+
+<h3>Login</h3>
+
+<EditForm Model="@loginModel" OnValidSubmit="@HandleLogin">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label for="email">Email</label>
+        <InputText id="email" @bind-Value="loginModel.Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <InputText id="password" type="password" @bind-Value="loginModel.Password" class="form-control" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger mt-3">@errorMessage</div>
+    }
+
+    <button type="submit" class="btn btn-primary mt-3">Log In</button>
+</EditForm>
+
+@code {
+    private Models.LoginRequest loginModel = new Models.LoginRequest();
+    private string errorMessage = string.Empty;
+
+    private async Task HandleLogin()
+    {
+        errorMessage = string.Empty;
+        var result = await AuthService.Login(loginModel);
+
+        if (result != null && !string.IsNullOrEmpty(result.Token))
+        {
+            var jwtProvider = (Services.JwtAuthenticationStateProvider)AuthStateProvider;
+            jwtProvider.NotifyUserLogin(result.Token);
+            NavManager.NavigateTo("/", true); // Redirect to home page and force reload of auth state
+        }
+        else
+        {
+            errorMessage = "Login failed. Please check your credentials.";
+        }
+    }
+}

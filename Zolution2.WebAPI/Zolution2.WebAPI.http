@@ -1,0 +1,6 @@
+@Zolution2.WebAPI_HostAddress = http://localhost:5198
+
+GET {{Zolution2.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

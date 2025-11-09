@@ -1,0 +1,58 @@
+﻿@page "/budgets"
+@using Zolution2.Domain.Entities
+@using System.Net.Http.Json
+@inject IHttpClientFactory HttpClientFactory
+
+<h3>Budget List</h3>
+
+@if (budgets == null)
+{
+    <p><em>Loading budgets...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Allocated Amount</th>
+                <th>Total Cost</th>
+                <th>Remaining Budget</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var budget in budgets)
+            {
+                <tr>
+                    <td>@budget.Id</td>
+                    <td>@budget.Name</td>
+                    <td>@budget.AllocatedAmount.ToString("C")</td>
+                    <td>@budget.TotalCostOfTeachers.ToString("C")</td>
+                    <td class="@(budget.RemainingBudget < 0 ? "text-danger" : "")">
+                        @budget.RemainingBudget.ToString("C")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<Budget>? budgets;
+    private HttpClient? Http;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Http = HttpClientFactory.CreateClient("WebAPI.Client");
+            budgets = await Http.GetFromJsonAsync<IReadOnlyList<Budget>>("api/Budgets");
+        }
+        catch (HttpRequestException ex)
+        {
+            // Handle error (e.g., API is down, CORS issue, etc.)
+            Console.WriteLine($"Error fetching data: {ex.Message}");
+            budgets = new List<Budget>(); // Set to empty list to show UI without error
+        }
+    }
+}
